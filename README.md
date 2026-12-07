@@ -3,7 +3,7 @@
 Membres et rôles : ...
 Lien de la vidéo : ...
 Lien du code (DagsHub ou GitHub) : https://github.com/dannyyounes7-pixel/Projet_MLOps
-Lien de l'interface MLflow (DagsHub) : https://dagshub.com/<utilisateur>/cancer-mlops.mlflow
+Interface MLflow : **serveur MLflow local** (http://localhost:5000 une fois le projet lancé). DagsHub n'accepte plus la création de comptes (« Registration is closed »), voir *Difficultés*.
 
 ## Données
 
@@ -37,15 +37,17 @@ Champion / challenger : au 1er lancement du DAG, aucun champion n'existe, et le 
 ## Difficultés rencontrées et solutions
 
 - Fichier brut sans en-tête et avec une colonne d'identifiant, contrairement aux fichiers des fiches. Solution : liste des noms de colonnes construite d'après `wdbc.names`, et identifiant utilisé comme index.
-- ...
+- DagsHub a fermé la création de nouveaux comptes. Solution : un service `mlflow` ajouté au `docker-compose.yaml` (même image, MLflow 3.18.0, aucun nouvel outil), qui conserve runs, Registry et modèles dans `mlflow/`. Les scripts et le DAG sont inchangés : seule l'adresse `MLFLOW_TRACKING_URI` du `.env` change (`http://mlflow:5000`). Avec un compte DagsHub existant, il suffit de remettre l'adresse DagsHub dans le `.env`.
+- Port 8080 déjà occupé par l'Airflow d'un TP précédent. Solution : arrêter ses conteneurs (`docker stop`), ou publier l'interface du projet sur un autre port.
 
 ---
 
 ### Lancer le projet
 
-1. Copier `.env.example` en `.env` et remplir les 3 variables MLflow (dépôt DagsHub `cancer-mlops`).
+1. Copier `.env.example` en `.env` (déjà configuré pour le serveur MLflow local).
 2. Placer `wdbc.csv` dans `data/`.
 3. `docker compose build`, puis `docker compose up airflow-init`, puis `docker compose up -d`
 4. Interface Airflow : http://localhost:8080 (airflow / airflow), DAG `cancer_pipeline`.
+5. Interface MLflow : http://localhost:5000 (expérience `cancer`, modèle `cancer-model`).
 
 Pipeline : `prepare_data -> train -> register_if_better`

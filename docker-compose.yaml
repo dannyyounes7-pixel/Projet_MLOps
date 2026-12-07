@@ -97,6 +97,8 @@ x-airflow-common:
       condition: service_healthy
     postgres:
       condition: service_healthy
+    mlflow:                       # Projet : le serveur MLflow local démarre avec Airflow
+      condition: service_started
 
 services:
   postgres:
@@ -112,6 +114,25 @@ services:
       interval: 10s
       retries: 5
       start_period: 5s
+    restart: always
+
+  # --- Projet : serveur MLflow local (DagsHub n'accepte plus de nouveaux comptes) ---
+  # Interface : http://localhost:5000 ; les conteneurs Airflow l'appellent http://mlflow:5000.
+  # Runs, Registry et modèles sont conservés dans le dossier mlflow/ du projet (exclu de Git).
+  mlflow:
+    image: cancer-airflow-mlflow:3.4.0      # même image qu'Airflow : MLflow 3.18.0 déjà installé
+    entrypoint: ["mlflow", "server"]
+    command:
+      - --host=0.0.0.0
+      - --port=5000
+      - --backend-store-uri=sqlite:////mlflow/mlflow.db
+      - --artifacts-destination=/mlflow/artifacts
+      - --allowed-hosts=mlflow,mlflow:5000,localhost,localhost:5000,127.0.0.1,127.0.0.1:5000
+    user: "0:0"      # root dans ce conteneur : peut toujours écrire dans le dossier mlflow/ monté
+    ports:
+      - "5000:5000"
+    volumes:
+      - ${AIRFLOW_PROJ_DIR:-.}/mlflow:/mlflow
     restart: always
 
   redis:
