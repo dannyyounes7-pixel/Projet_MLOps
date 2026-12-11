@@ -1,4 +1,4 @@
-# Groupe X – Breast Cancer Wisconsin (Diagnostic)
+# Groupe G – Breast Cancer Wisconsin (Diagnostic)
 
 Membres et rôles (1/3 du travail chacun) :
 - **Nawfel Younes** – données et MLflow : `prepare_data.py`, `train.py`, les 2 runs comparés et le choix du recall, serveur MLflow local (`docker-compose.yaml`, `.env.example`), dépôt Git ; captures 05–07.
