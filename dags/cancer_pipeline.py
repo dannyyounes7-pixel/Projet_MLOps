@@ -28,6 +28,9 @@ REFERENCE = "data/reference.csv"      # données du dernier entraînement (servi
     params={
         "raw_file": Param("data/wdbc.csv", type="string",
                           description="Fichier brut du lot à traiter"),
+        # Bonus 3 : liste déroulante dans le formulaire « Déclencher » (enum)
+        "model": Param("logreg", type="string", enum=["logreg", "rf"],
+                       description="Algorithme entraîné : régression logistique ou RandomForest"),
     },
 )
 def cancer_pipeline():
@@ -39,10 +42,12 @@ def cancer_pipeline():
         cwd=BASE,
     )
 
-    # 2. Entraîner avec le réglage retenu après la comparaison des runs dans MLflow
+    # 2. Entraîner avec le réglage retenu (class_weight balanced) ; l'algorithme vient
+    #    du paramètre « model » choisi au lancement, comme raw_file pour prepare_data
     train = BashOperator(
         task_id="train",
-        bash_command=f"python scripts/train.py --data {CLEAN} --model logreg --class_weight balanced",
+        bash_command=(f"python scripts/train.py --data {CLEAN} "
+                      "--model {{ params.model }} --class_weight balanced"),
         cwd=BASE,
     )
 
